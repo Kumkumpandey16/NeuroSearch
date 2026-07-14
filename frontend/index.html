@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="NeuroSearch turns website content into searchable AI answers." />
+    <title>NeuroSearch | AI Search</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="style.css" />
+    <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.js"></script>
+  </head>
+  <body>
+    <div class="background-layer" aria-hidden="true">
+      <div class="orb orb-1"></div>
+      <div class="orb orb-2"></div>
+      <div class="orb orb-3"></div>
+      <div class="mesh"></div>
+      <div class="particles">
+        <span class="particle"></span>
+        <span class="particle"></span>
+        <span class="particle"></span>
+        <span class="particle"></span>
+        <span class="particle"></span>
+        <span class="particle"></span>
+      </div>
+      <div class="network">
+        <span class="node node-1"></span>
+        <span class="node node-2"></span>
+        <span class="node node-3"></span>
+        <span class="node node-4"></span>
+      </div>
+    </div>
+
+    <header class="topbar">
+      <div class="topbar__brand">
+        <span class="topbar__logo"><i data-lucide="brain-circuit"></i></span>
+        NeuroSearch
+      </div>
+      <nav class="topbar__nav">
+        <a href="#features">Features</a>
+        <a href="#workspace">Workspace</a>
+      </nav>
+    </header>
+
+    <main class="app-shell">
+      <section class="hero hero--split">
+        <div class="hero__intro">
+          <div class="brand-pill">
+            <div class="brand-pill__icon"><i data-lucide="brain-circuit"></i></div>
+            <div>
+              <p class="eyebrow">NeuroSearch</p>
+              <span>AI knowledge engine</span>
+            </div>
+          </div>
+          <h1>Search Any Website.<br /><span class="text-gradient">Get Instant AI Answers.</span></h1>
+          <p class="hero__copy">Crawl any website and chat with its content using intelligent retrieval and AI-powered search.</p>
+        </div>
+
+        <div class="hero__preview" aria-hidden="true">
+          <div class="preview-window">
+            <div class="preview-window__bar">
+              <span class="preview-dot"></span><span class="preview-dot"></span><span class="preview-dot"></span>
+              <span class="preview-window__url">neurosearch.ai</span>
+            </div>
+            <div class="preview-window__body">
+              <div class="preview-line preview-line--query">
+                <i data-lucide="sparkles"></i> What does this site offer?
+              </div>
+              <div class="preview-line preview-line--answer">
+                Based on the crawled content, this platform provides real-time semantic search and AI-generated answers sourced directly from the page.
+              </div>
+              <div class="preview-chip"><i data-lucide="link-2"></i> 3 sources cited</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="workspace" class="search-card-wrap">
+        <div class="search-card">
+          <div class="search-card__header">
+            <div>
+              <p class="eyebrow">Live workspace</p>
+              <h2>Research with precision</h2>
+            </div>
+            <div class="status-pill" id="status">Start by entering a website URL.</div>
+          </div>
+
+          <div class="input-stack">
+            <label class="field">
+              <span class="field__icon"><i data-lucide="globe-2"></i></span>
+              <input id="urlInput" type="url" placeholder="Enter website URL" />
+            </label>
+            <label class="field field--query">
+              <span class="field__icon"><i data-lucide="sparkles"></i></span>
+              <textarea id="queryInput" rows="2" placeholder="Ask a question about the crawled website"></textarea>
+            </label>
+          </div>
+
+          <div class="action-row">
+            <button id="crawlBtn" class="btn btn--primary">
+              <span class="btn__icon"><i data-lucide="scan-search"></i></span>
+              <span>Crawl</span>
+            </button>
+            <button id="searchBtn" class="btn btn--secondary">
+              <span class="btn__icon"><i data-lucide="zap"></i></span>
+              <span>Search</span>
+            </button>
+            <button id="clearBtn" class="btn btn--ghost">New Search</button>
+          </div>
+
+          <div id="loadingStage" class="loading-stage hidden" aria-live="polite">
+            <div class="brain-loader">
+              <div class="brain-loader__core"></div>
+            </div>
+            <div id="loadingMessage">Preparing workspace…</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="features" class="feature-grid" aria-label="NeuroSearch features">
+        <article class="feature-card">
+          <div class="feature-card__icon"><i data-lucide="radar"></i></div>
+          <h3>Smart Crawling</h3>
+          <p>Uses Crawl4AI to intelligently crawl websites and preserve the most meaningful content.</p>
+        </article>
+        <article class="feature-card">
+          <div class="feature-card__icon"><i data-lucide="git-compare-arrows"></i></div>
+          <h3>Semantic Search</h3>
+          <p>Finds the most relevant information using vector embeddings and contextual retrieval.</p>
+        </article>
+        <article class="feature-card">
+          <div class="feature-card__icon"><i data-lucide="sparkles"></i></div>
+          <h3>AI Answers</h3>
+          <p>Uses retrieval-augmented generation to answer questions accurately and clearly.</p>
+        </article>
+      </section>
+
+      <section class="stats-grid" aria-label="Product highlights">
+        <div class="stat-card">
+          <strong data-count="4">0</strong>
+          <span>Fast Crawling</span>
+        </div>
+        <div class="stat-card">
+          <strong data-count="24">0</strong>
+          <span>AI Powered</span>
+        </div>
+        <div class="stat-card">
+          <strong data-count="100">0</strong>
+          <span>Semantic Search</span>
+        </div>
+        <div class="stat-card">
+          <strong data-count="1">0</strong>
+          <span>RAG Enabled</span>
+        </div>
+      </section>
+
+      <section class="main-grid">
+        <div class="answer-panel">
+          <div id="emptyState" class="empty-state">
+            <div class="empty-state__illustration">
+              <div class="empty-state__orb"></div>
+              <div class="empty-state__ring"></div>
+            </div>
+            <h3>Ask a question about the crawled website.</h3>
+            <p>Enter a URL, index the page, and get an AI answer in seconds.</p>
+          </div>
+
+          <article id="answerCard" class="answer-card hidden" aria-live="polite">
+            <div class="answer-card__header">
+              <div>
+                <p class="eyebrow">AI Answer</p>
+                <h3>Response</h3>
+              </div>
+              <div class="chip">Live</div>
+            </div>
+            <div id="answerContent" class="answer-content"></div>
+            <div class="sources-block">
+              <h4>Sources</h4>
+              <div id="sourcesList" class="sources-list"></div>
+            </div>
+          </article>
+        </div>
+
+        <aside class="sidebar">
+          <div class="sidebar-card">
+            <div class="sidebar-card__header">
+              <h3>Recent Searches</h3>
+              <span class="chip chip--muted">History</span>
+            </div>
+            <div id="historyList" class="history-list"></div>
+          </div>
+
+          <div class="sidebar-card">
+            <h3>Why NeuroSearch</h3>
+            <ul class="benefits-list">
+              <li>Built for fast, precise website understanding.</li>
+              <li>Turns raw content into useful, readable answers.</li>
+              <li>Delivers a premium experience for research and exploration.</li>
+            </ul>
+          </div>
+        </aside>
+      </section>
+    </main>
+
+    <div id="toast" class="toast" aria-live="polite"></div>
+    <script>
+      if (window.lucide) window.lucide.createIcons();
+    </script>
+    <script src="script.js"></script>
+  </body>
+</html>
