@@ -122,6 +122,7 @@ class SearchService:
         if not api_key:
             return None
 
+        bullet_instruction = "Format the answer as bullet points using '-' at the start of each bullet."
         try:
             if os.getenv("OPENAI_API_KEY"):
                 response = requests.post(
@@ -130,7 +131,7 @@ class SearchService:
                     json={
                         "model": "gpt-4o-mini",
                         "messages": [
-                            {"role": "system", "content": "You are NeuroSearch. Answer only from the provided context. If the context does not contain the answer, say exactly: I couldn't find this information on the crawled website."},
+                            {"role": "system", "content": f"You are NeuroSearch. Answer only from the provided context. If the context does not contain the answer, say exactly: I couldn't find this information on the crawled website. {bullet_instruction}"},
                             {"role": "user", "content": f"Question:\n{question}\n\nContext:\n{context}"},
                         ],
                         "temperature": 0.2,
@@ -147,7 +148,7 @@ class SearchService:
             if os.getenv("GEMINI_API_KEY"):
                 response = requests.post(
                     f"https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key={api_key}",
-                    json={"contents": [{"parts": [{"text": f"You are NeuroSearch. Answer only from the provided context. If the context does not contain the answer, say exactly: I couldn't find this information on the crawled website.\n\nQuestion:\n{question}\n\nContext:\n{context}"}]}]},
+                    json={"contents": [{"parts": [{"text": f"You are NeuroSearch. Answer only from the provided context. If the context does not contain the answer, say exactly: I couldn't find this information on the crawled website. {bullet_instruction}\n\nQuestion:\n{question}\n\nContext:\n{context}"}]}]},
                     timeout=30,
                 )
                 response.raise_for_status()
@@ -168,7 +169,7 @@ class SearchService:
         if len(words) > 90:
             summary = " ".join(words[:90]) + "..."
 
-        return f"{summary}\n\n## Key Points\n- The most relevant details are summarized from the crawled content.\n- The response focuses on the question asked rather than raw document text."
+        return "- " + f"{summary}".replace("\n", "\n- ") + "\n- The most relevant details are summarized from the crawled content.\n- The response focuses on the question asked rather than raw document text."
 
     def _generate_answer(self, question: str, context: list[str]) -> str:
         context_text = "\n\n".join(context)
@@ -177,6 +178,9 @@ class SearchService:
 
         llm_answer = self._generate_with_llm(question, context_text)
         if llm_answer:
+            llm_answer = llm_answer.strip()
+            if not llm_answer.startswith("- "):
+                llm_answer = "- " + llm_answer
             words = llm_answer.split()
             if len(words) > 220:
                 llm_answer = " ".join(words[:220]) + "..."

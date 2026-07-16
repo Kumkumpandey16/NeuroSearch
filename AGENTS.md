@@ -36,6 +36,60 @@ This repository implements an AI-powered search app named NeuroSearch. The backe
 - Keep external AI key usage optional and fail gracefully when not configured
 - Prefer small, targeted tests around backend behavior and vector store search results
 
+## API Contracts
+
+### POST /crawl
+**Request:** `{"url": "string"}`  
+**Response (success):** `{"success": true, "data": {"page_count": int, "chunk_count": int}}`  
+**Response (error):** `{"success": false, "error": "string"}`  
+**Validations:** URL must start with `http://` or `https://`; non-matching URLs return 400.
+
+### POST /search
+**Request:** `{"query": "string"}`  
+**Response (success):** `{"success": true, "data": {"query": "string", "results": [{"text": "string", "source": "string", "score": float}, ...], "answer": "string"}}`  
+**Response (error):** `{"success": false, "error": "string"}`  
+**Validations:** Empty queries are rejected; vector store must have been indexed first.
+
+### Processing Pipeline
+1. **Crawl** → Extract markdown via `crawl4ai` (with `requests` fallback)
+2. **Chunk** → Split markdown into paragraphs, filter nav junk, validate minimum length (8 words)
+3. **Embed** → Generate embeddings for each chunk via sentence-transformers
+4. **Index** → Store embeddings and metadata in ChromaDB; existing collection is cleared before indexing
+5. **Search** → Query ChromaDB by embedding similarity, rerank by query-term overlap, generate answer via LLM or fallback summary
+
+## Frontend Development
+
+The frontend is a single-page static HTML app with vanilla JS (no framework). Key patterns:
+- **State management:** DOM-backed (`document.getElementById`); history stored in memory
+- **API calls:** Fetch with abort control for canceling in-flight requests; activeRequestId prevents race conditions
+- **UI updates:** Query result rendering via `innerHTML` (sanitization not needed for internal data); empty state shown before first search
+- **Styling:** CSS custom properties for color themes; `hidden` class for display toggling; lucide icons for UI elements
+
+### Common updates to frontend:
+- Add new input fields: Register in HTML, add to `SearchRequest` Pydantic model in [backend/api/main.py](backend/api/main.py#L30)
+- Change result display: Modify `renderResults()` in [frontend/script.js](frontend/script.js#L80) and update response shape if needed
+- Add new buttons: Follow existing pattern with loading state management via `toggleLoading()`
+
+## Debugging & Troubleshooting
+
+### Slow embedding generation
+- First run loads the sentence-transformer model (~400MB); expect 1–2 minutes on first crawl
+- Subsequent crawls reuse the model in memory; `SearchService.embedder` singleton persists across requests
+
+### "AI server is unavailable" error
+- Raised by `SearchService.crawl_and_index()` if embedding fails; check sentence-transformers library and GPU/CPU availability
+- Check logs for detailed exception; may indicate out-of-memory or corrupted model cache
+
+### No results in search
+- Verify crawl succeeded: Check `POST /crawl` response and logs for chunk count > 0
+- Check ChromaDB state: `data/chroma/` directory should contain collection metadata and embeddings
+- Verify query is not empty (API rejects empty queries)
+
+### Frontend won't connect to API
+- API must be running: `uvicorn backend.api.main:app --host 0.0.0.0 --port 8000`
+- Check browser console for network errors; CORS is enabled for all origins
+- Ensure frontend is being served from `http://localhost:8000` (mounted via FastAPI static files)
+
 ## Agent Guidance
 
 - **Quick commands:** Install deps with `pip install -r requirements.txt`. Run the API with `uvicorn backend.api.main:app --host 0.0.0.0 --port 8000`. Run tests with `pytest`.
@@ -50,4 +104,8 @@ This repository implements an AI-powered search app named NeuroSearch. The backe
 	- Preserve the single-site indexing assumption (code clears the collection before indexing).
 
 ## Change Log
-- Added an "Agent Guidance" section to help AI agents quickly find run commands, environment notes, and key files.
+- Enhanced API contracts section with request/response payloads and validation rules
+- Added Processing Pipeline overview for understanding the RAG flow
+- Documented frontend development patterns and common update scenarios  
+- Added Debugging & Troubleshooting section with common issues and resolutions
+- Improved clarity of embedding/chunking pipeline for faster diagnosis of issues

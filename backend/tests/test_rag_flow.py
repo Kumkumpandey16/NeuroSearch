@@ -2,6 +2,16 @@ from backend.crawler.crawler import _extract_content_from_result
 from backend.search.semantic_search import SearchService
 
 
+def test_generate_answer_formats_llm_output_as_bullets(monkeypatch):
+    service = SearchService()
+    monkeypatch.setattr(service, "_generate_with_llm", lambda question, context: "Alpha beta gamma.")
+
+    answer = service._generate_answer("What is this?", ["Relevant context sentence."])
+
+    assert answer.startswith("- ")
+    assert "- Alpha beta gamma." in answer
+
+
 def test_search_service_returns_answer_payload_structure():
     service = SearchService()
     payload = service.search('python download docs')

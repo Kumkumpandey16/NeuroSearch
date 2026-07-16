@@ -14,6 +14,7 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(mess
 logger = logging.getLogger("neurosearch")
 
 app = FastAPI(title="NeuroSearch", version="1.0.0")
+_search_service = None
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -22,7 +23,15 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-search_service = SearchService()
+def get_search_service() -> SearchService:
+    global _search_service
+    if _search_service is None:
+        logger.info("Initializing SearchService (first use)...")
+        _search_service = SearchService()
+        logger.info("SearchService ready.")
+    return _search_service
+
+
 frontend_dir = Path(__file__).resolve().parents[2] / "frontend"
 
 
@@ -58,7 +67,7 @@ def crawl(request: CrawlRequest):
         return JSONResponse(status_code=400, content={"success": False, "error": "Please provide a valid URL"})
 
     try:
-        result = search_service.crawl_and_index(request.url)
+        result = get_search_service().crawl_and_index(request.url)
         logger.info("Crawl completed for %s", request.url)
         if result.get("chunks", 0) == 0:
             return JSONResponse(
@@ -85,7 +94,7 @@ def search(request: SearchRequest):
         return JSONResponse(status_code=400, content={"success": False, "error": "Query cannot be empty"})
 
     try:
-        result = search_service.search(request.query)
+        result = get_search_service().search(request.query)
         logger.info("Search completed for %s", request.query)
         return {"success": True, "data": result}
     except Exception as exc:
